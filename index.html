@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Radio Online con Auto-Reconexión + Log</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+      background:#111;
+      color:#fff;
+      font-family: Arial, sans-serif;
+      text-align:center;
+      padding:40px;
+    }
+    button {
+      padding:10px 20px;
+      font-size:16px;
+      border:none;
+      border-radius:6px;
+      cursor:pointer;
+      margin-top:10px;
+    }
+    #btnMute {
+      background:#dc3545;
+      color:white;
+    }
+    #btnReintentar {
+      background:#28a745;
+      color:white;
+    }
+    #log {
+      margin-top:20px;
+      text-align:left;
+      max-width:600px;
+      margin-left:auto;
+      margin-right:auto;
+      background:#222;
+      padding:15px;
+      border-radius:8px;
+      font-size:14px;
+      max-height:200px;
+      overflow-y:auto;
+    }
+  </style>
+</head>
+
+<body>
+  <h2>🎵 Radio Online</h2>
+
+  <audio id="radio" controls autoplay style="width:80%; max-width:600px;">
+    <source src="http://sonic.host-live.com:8188/stream" type="audio/mpeg">
+    Tu navegador no soporta audio HTML5.
+  </audio>
+
+  <br><br>
+
+  <button id="btnMute" onclick="toggleMute()">🔇 Silenciar</button>
+
+  <p>Si la conexión se corta, el reproductor intentará reconectarse automáticamente.</p>
+
+  <button id="btnReintentar" onclick="reintentar()">🔄 Reintentar</button>
+
+  <h3 style="margin-top:30px;">📊 Intentos de reconexión: <span id="contador">0</span></h3>
+
+  <div id="log">
+    <b>📜 Historial de reconexiones:</b><br>
+  </div>
+
+<script>
+  const audio = document.getElementById('radio');
+  const contador = document.getElementById('contador');
+  const logDiv = document.getElementById('log');
+  const btnMute = document.getElementById('btnMute');
+  let intentos = 0;
+
+  function agregarLog(mensaje) {
+    const ahora = new Date();
+    const hora = ahora.toLocaleTimeString();
+    logDiv.innerHTML += `[${hora}] ${mensaje}<br>`;
+    logDiv.scrollTop = logDiv.scrollHeight;
+  }
+
+  function reconectar() {
+    intentos++;
+    contador.textContent = intentos;
+    agregarLog("Intento de reconexión #" + intentos);
+    audio.load();
+    audio.play().catch(()=>{});
+  }
+
+  audio.addEventListener('error', () => {
+    setTimeout(reconectar, 3000);
+  });
+
+  setInterval(() => {
+    if (audio.paused || audio.readyState < 2) {
+      reconectar();
+    }
+  }, 10000);
+
+  function reintentar() {
+    reconectar();
+  }
+
+  function toggleMute() {
+    audio.muted = !audio.muted;
+    btnMute.textContent = audio.muted ? "🔊 Activar sonido" : "🔇 Silenciar";
+    btnMute.style.background = audio.muted ? "#007bff" : "#dc3545";
+  }
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key.toLowerCase() === "m") {
+      toggleMute();
+    }
+  });
+</script>
+
+</body>
+</html>
